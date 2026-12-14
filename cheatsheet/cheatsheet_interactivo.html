@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL CheatSheet — Farmacovigilancia DB</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f4f8;color:#1a202c;line-height:1.5}
+/* HERO */
+.hero{background:linear-gradient(135deg,#0f2557 0%,#1d4ed8 60%,#3b82f6 100%);color:white;padding:2.5rem 1rem;text-align:center}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:900;letter-spacing:4px;margin-bottom:.2rem}
+.hero .sub{font-size:1rem;opacity:.8;margin-bottom:1.2rem}
+.db-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-bottom:1.4rem}
+.db-tag{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:.2rem .8rem;border-radius:999px;font-family:monospace;font-size:.82rem}
+.btn-pdf{background:white;color:#1d4ed8;border:none;padding:.65rem 1.6rem;border-radius:.5rem;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:transform .15s}
+.btn-pdf:hover{transform:translateY(-2px)}
+.print-tip{font-size:.75rem;opacity:.6;margin-top:.5rem}
+/* CATEGORY CARDS */
+.section-lbl{text-align:center;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin:2rem 0 .7rem}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.9rem;max-width:1100px;margin:0 auto 2rem;padding:0 1rem}
+.cat-card{border-radius:.75rem;padding:1.1rem 1.2rem;color:white;box-shadow:0 4px 14px rgba(0,0,0,.13)}
+.cat-card h3{font-size:1.25rem;font-weight:900;letter-spacing:1px}
+.cat-card .full{font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;opacity:.8;margin:.1rem 0 .5rem}
+.cat-card p{font-size:.8rem;line-height:1.5;opacity:.95}
+.cat-card .cmds{margin-top:.55rem;font-size:.74rem;font-family:monospace;opacity:.85;font-weight:600}
+.ddl{background:linear-gradient(135deg,#1e40af,#3b82f6)}
+.dml{background:linear-gradient(135deg,#065f46,#10b981)}
+.dql{background:linear-gradient(135deg,#5b21b6,#8b5cf6)}
+.dcl{background:linear-gradient(135deg,#92400e,#f59e0b)}
+.tcl{background:linear-gradient(135deg,#991b1b,#ef4444)}
+/* SEARCH */
+.search-wrap{max-width:700px;margin:0 auto 1rem;padding:0 1rem}
+.search-input{width:100%;padding:.8rem 1.1rem;border:2px solid #e2e8f0;border-radius:.75rem;font-size:1rem;background:white;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:border-color .2s}
+.search-input:focus{outline:none;border-color:#2563eb}
+.ctrl-row{display:flex;justify-content:center;gap:.5rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.btn-ctrl{background:white;border:1px solid #e2e8f0;padding:.35rem .9rem;border-radius:.5rem;cursor:pointer;font-size:.82rem;color:#475569}
+.btn-ctrl:hover{background:#f1f5f9}
+/* ACCORDION */
+.accordion{max-width:1100px;margin:0 auto;padding:0 1rem 3rem}
+details{background:white;border-radius:.75rem;margin-bottom:.6rem;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:hidden}
+summary{padding:.85rem 1.1rem;cursor:pointer;font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:.6rem;list-style:none;user-select:none}
+summary::-webkit-details-marker{display:none}
+.chevron{margin-left:auto;transition:transform .2s;font-size:.8rem;color:#94a3b8}
+details[open] .chevron{transform:rotate(180deg)}
+.badge{padding:.15rem .65rem;border-radius:999px;font-size:.7rem;font-weight:700;color:white;letter-spacing:.3px;white-space:nowrap}
+/* TABLE */
+.cmd-table{width:100%;border-collapse:collapse;font-size:.84rem}
+.cmd-table th{background:#f8fafc;padding:.5rem 1rem;text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0}
+.cmd-table td{padding:.65rem 1rem;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.cmd-table tr:last-child td{border-bottom:none}
+.cmd-table tr.cmd-row:hover td{background:#fafbfc}
+.cmd-name code{background:#eff6ff;color:#1d4ed8;padding:.15rem .5rem;border-radius:.3rem;font-family:monospace;font-size:.82rem;font-weight:700;white-space:nowrap}
+.desc{font-size:.76rem;color:#64748b;margin-top:.3rem;line-height:1.4}
+.syntax{font-family:monospace;font-size:.79rem;color:#374151;background:#f9fafb;padding:.3rem .5rem;border-radius:.3rem;display:inline-block}
+.ex-wrap{position:relative}
+.sql-block{background:#0f172a;color:#e2e8f0;padding:.6rem .85rem;border-radius:.4rem;font-family:'Cascadia Code','Fira Code',Consolas,monospace;font-size:.77rem;line-height:1.65;white-space:pre;overflow-x:auto}
+.btn-copy{position:absolute;top:.35rem;right:.35rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#94a3b8;padding:.12rem .45rem;border-radius:.25rem;cursor:pointer;font-size:.67rem;transition:background .15s}
+.btn-copy:hover{background:rgba(255,255,255,.22);color:white}
+.btn-copy.ok{background:rgba(5,150,105,.5);color:#6ee7b7;border-color:#6ee7b7}
+.row-hidden{display:none}
+.no-res{text-align:center;color:#94a3b8;font-style:italic;padding:1.5rem}
+/* PRINT */
+@media print{
+  body{background:white;font-size:9.5pt}
+  .hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .cat-card{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}
+  .btn-pdf,.search-wrap,.ctrl-row,.btn-copy{display:none!important}
+  .print-tip{display:none}
+  details{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid;margin-bottom:.4rem}
+  .accordion{columns:2;column-gap:1rem;padding:0}
+  .cmd-table{font-size:7.5pt}
+  .sql-block{print-color-adjust:exact;-webkit-print-color-adjust:exact;font-size:6.5pt;padding:.3rem .5rem}
+  summary{background:#f8fafc;padding:.5rem .75rem}
+  .cmd-table td{padding:.4rem .6rem}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>SQL</h1>
+  <p class="sub">CheatSheet — Farmacovigilancia DB</p>
+  <div class="db-tags">
+    <span class="db-tag">Pacientes</span>
+    <span class="db-tag">Medicos</span>
+    <span class="db-tag">Medicamentos</span>
+    <span class="db-tag">Tratamientos</span>
+    <span class="db-tag">Eventos_Adversos</span>
+  </div>
+  <button class="btn-pdf" onclick="window.print()">🖨️ Guardar como PDF</button>
+  <p class="print-tip">Chrome/Edge → Imprimir → Guardar como PDF → Orientación Horizontal recomendada</p>
+</header>
+
+<p class="section-lbl">¿Qué significa cada categoría?</p>
+<div class="cat-grid">
+  <div class="cat-card ddl">
+    <h3>DDL</h3>
+    <div class="full">Data Definition Language</div>
+    <p>Define la <strong>estructura</strong> de la DB. Crea, modifica y elimina tablas y columnas. Los cambios son inmediatos e irreversibles sin backup.</p>
+    <div class="cmds">CREATE · ALTER · DROP · TRUNCATE</div>
+  </div>
+  <div class="cat-card dml">
+    <h3>DML</h3>
+    <div class="full">Data Manipulation Language</div>
+    <p>Manipula los <strong>datos dentro</strong> de las tablas. Inserta, modifica y elimina filas. Puede deshacerse con ROLLBACK dentro de una transacción.</p>
+    <div class="cmds">INSERT · UPDATE · DELETE</div>
+  </div>
+  <div class="cat-card dql">
+    <h3>DQL</h3>
+    <div class="full">Data Query Language</div>
+    <p>Consulta y recupera datos. Usarás esto el <strong>80% del tiempo</strong>. No modifica nada en la DB. Equivale al filter/select en dplyr o pandas.</p>
+    <div class="cmds">SELECT · WHERE · JOIN · ORDER BY</div>
+  </div>
+  <div class="cat-card dcl">
+    <h3>DCL</h3>
+    <div class="full">Data Control Language</div>
+    <p>Controla <strong>permisos y accesos</strong>. Define quién puede leer, insertar o eliminar datos. Fundamental en hospitales con datos sensibles.</p>
+    <div class="cmds">GRANT · REVOKE</div>
+  </div>
+  <div class="cat-card tcl">
+    <h3>TCL</h3>
+    <div class="full">Transaction Control Language</div>
+    <p>Gestiona <strong>transacciones</strong>: grupos de operaciones que se ejecutan todas juntas o ninguna (principio ACID). Como git commit/revert.</p>
+    <div class="cmds">COMMIT · ROLLBACK · SAVEPOINT</div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <input class="search-input" type="text" id="srch" placeholder="🔍  Buscar comando, sintaxis o ejemplo..." oninput="filter(this.value)">
+</div>
+<div class="ctrl-row">
+  <button class="btn-ctrl" onclick="toggleAll(true)">▼ Expandir todo</button>
+  <button class="btn-ctrl" onclick="toggleAll(false)">▲ Colapsar todo</button>
+</div>
+
+<div class="accordion" id="acc"></div>
+
+<script>
+const S=[
+{id:'ddl',lbl:'DDL',title:'DDL — Data Definition Language',col:'#2563eb',cmds:[
+ {c:'CREATE TABLE',s:'CREATE TABLE t (col tipo [constraint], ...);',
+  e:"CREATE TABLE Pacientes (\n  paciente_id INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,\n  nombre      VARCHAR(100) NOT NULL,\n  sexo        CHAR(1)      CHECK(sexo IN('M','F'))\n);",
+  d:'Crea una nueva tabla. Equivale a definir un nuevo DataFrame con tipos fijos.'},
+ {c:'ALTER TABLE … ADD',s:'ALTER TABLE t ADD col tipo;',
+  e:'ALTER TABLE Pacientes ADD email VARCHAR(150);',
+  d:'Agrega una nueva columna a una tabla existente sin borrar datos.'},
+ {c:'ALTER TABLE … MODIFY',s:'ALTER TABLE t MODIFY col nuevo_tipo;',
+  e:'ALTER TABLE Eventos_Adversos MODIFY descripcion TEXT NOT NULL;',
+  d:'Cambia el tipo o las restricciones de una columna.'},
+ {c:'ALTER TABLE … DROP COLUMN',s:'ALTER TABLE t DROP COLUMN col;',
+  e:'ALTER TABLE Medicamentos DROP COLUMN notas_internas;',
+  d:'Elimina una columna y todos sus datos. Irreversible.'},
+ {c:'DROP TABLE',s:'DROP TABLE [IF EXISTS] t;',
+  e:'DROP TABLE IF EXISTS Eventos_Adversos;',
+  d:'Elimina tabla completa (estructura + datos). Usar con precaución.'},
+ {c:'TRUNCATE TABLE',s:'TRUNCATE TABLE t;',
+  e:'TRUNCATE TABLE Eventos_Adversos;',
+  d:'Borra todos los datos pero conserva la estructura. Más rápido que DELETE sin WHERE.'},
+]},
+{id:'dml',lbl:'DML',title:'DML — Data Manipulation Language',col:'#059669',cmds:[
+ {c:'INSERT INTO',s:'INSERT INTO t (col1, col2) VALUES (v1, v2);',
+  e:"INSERT INTO Pacientes (nombre, apellido, sexo, peso_kg, altura_cm)\nVALUES ('Ana', 'García', 'F', 65.00, 162);",
+  d:'Inserta una o más filas nuevas. Equivale a pd.concat() o rbind().'},
+ {c:'UPDATE … SET',s:'UPDATE t SET col=val WHERE cond;',
+  e:"UPDATE Tratamientos\nSET    estado = 'Suspendido'\nWHERE  tratamiento_id = 12;",
+  d:'Modifica filas existentes. SIEMPRE usar WHERE para no actualizar toda la tabla.'},
+ {c:'DELETE FROM',s:'DELETE FROM t WHERE cond;',
+  e:"DELETE FROM Eventos_Adversos\nWHERE  severidad  = 'Leve'\n  AND  resolucion = 'Recuperado';",
+  d:'Elimina filas que cumplan la condición. Sin WHERE borra todo.'},
+]},
+{id:'dql',lbl:'DQL',title:'DQL — Data Query Language',col:'#7c3aed',cmds:[
+ {c:'SELECT *',s:'SELECT * FROM t;',
+  e:'SELECT * FROM Medicamentos;',
+  d:'Recupera todas las columnas. En producción: preferir columnas específicas.'},
+ {c:'SELECT columnas',s:'SELECT col1, col2 FROM t;',
+  e:'SELECT nombre, apellido, sexo\nFROM   Pacientes;',
+  d:'Recupera solo las columnas indicadas. Equivale a df[["col1","col2"]] en pandas.'},
+ {c:'AS (alias)',s:'SELECT col AS alias FROM t;',
+  e:'SELECT nombre_comercial AS Medicamento,\n       concentracion_mg  AS Dosis\nFROM   Medicamentos;',
+  d:'Renombra columnas en el resultado. Equivale a rename() en R/pandas.'},
+ {c:'WHERE',s:'SELECT ... FROM t WHERE cond;',
+  e:"SELECT *\nFROM   Pacientes\nWHERE  sexo = 'F';",
+  d:'Filtra filas. Equivale a filter() en dplyr o df[df.sexo=="F"] en pandas.'},
+ {c:'ORDER BY',s:'SELECT ... ORDER BY col [ASC | DESC];',
+  e:'SELECT *\nFROM   Pacientes\nORDER BY apellido ASC, nombre ASC;',
+  d:'Ordena el resultado. ASC = ascendente (default). DESC = descendente.'},
+ {c:'LIMIT',s:'SELECT ... LIMIT n [OFFSET m];',
+  e:'SELECT *\nFROM   Eventos_Adversos\nORDER BY fecha_evento DESC\nLIMIT  5;',
+  d:'Limita el número de filas devueltas. Equivale a head() en R/pandas.'},
+ {c:'DISTINCT',s:'SELECT DISTINCT col FROM t;',
+  e:'SELECT DISTINCT tipo_reaccion\nFROM   Eventos_Adversos;',
+  d:'Elimina duplicados del resultado. Equivale a unique() en R o .unique() en pandas.'},
+]},
+{id:'dcl',lbl:'DCL',title:'DCL — Data Control Language',col:'#d97706',cmds:[
+ {c:'GRANT',s:"GRANT priv ON bd.t TO 'user'@'host';",
+  e:"GRANT SELECT ON farmacovigilancia_db.*\nTO    'analista'@'localhost';",
+  d:'Otorga permisos de lectura/escritura a un usuario sobre tablas o bases de datos.'},
+ {c:'REVOKE',s:"REVOKE priv ON bd.t FROM 'user'@'host';",
+  e:"REVOKE INSERT ON farmacovigilancia_db.*\nFROM   'analista'@'localhost';",
+  d:'Revoca permisos previamente otorgados.'},
+]},
+{id:'tcl',lbl:'TCL',title:'TCL — Transaction Control Language',col:'#dc2626',cmds:[
+ {c:'COMMIT',s:'START TRANSACTION; ...; COMMIT;',
+  e:"START TRANSACTION;\nINSERT INTO Eventos_Adversos (tratamiento_id, paciente_id, fecha_evento, ...)\nVALUES (5, 5, '2024-02-01', ...);\nCOMMIT;  -- confirma el INSERT de forma permanente",
+  d:'Confirma y hace permanentes todos los cambios. Como git commit.'},
+ {c:'ROLLBACK',s:'START TRANSACTION; ...; ROLLBACK;',
+  e:"START TRANSACTION;\nDELETE FROM Tratamientos WHERE estado = 'Activo';\nROLLBACK;  -- cancela: los datos quedan intactos",
+  d:'Deshace todos los cambios desde el último COMMIT. Como git revert.'},
+ {c:'SAVEPOINT',s:'SAVEPOINT sp; ...; ROLLBACK TO sp;',
+  e:'SAVEPOINT antes_insert;\nINSERT INTO Pacientes (nombre, ...) VALUES (...);\n-- Si algo falla:\nROLLBACK TO antes_insert;',
+  d:'Punto de control intermedio dentro de una transacción. Permite rollback parcial.'},
+]},
+{id:'ops',lbl:'Operadores',title:'Operadores',col:'#0891b2',cmds:[
+ {c:'Aritméticos  + − * /',s:'col operador valor',
+  e:"SELECT dosis_mg * 2        AS doble_dosis,\n       dosis_mg / 3        AS un_tercio,\n       concentracion_mg + 5 AS ajuste\nFROM Tratamientos\nWHERE estado = 'Activo';",
+  d:'Operaciones matemáticas sobre columnas numéricas.'},
+ {c:'Comparación  = <> > < >= <=',s:'WHERE col op valor',
+  e:"WHERE dosis_mg >= 500        -- mayor o igual\nWHERE estado   <> 'Activo'   -- distinto de",
+  d:'Comparan valores. <> y != son equivalentes para "distinto de".'},
+ {c:'BETWEEN … AND',s:'WHERE col BETWEEN v1 AND v2',
+  e:"WHERE fecha_evento BETWEEN '2024-01-01' AND '2024-12-31'\nWHERE dosis_mg     BETWEEN 5 AND 850",
+  d:'Rango inclusivo en ambos extremos. Equivale a: col >= v1 AND col <= v2.'},
+ {c:'IN (…)',s:'WHERE col IN (v1, v2, ...)',
+  e:"WHERE severidad      IN ('Grave', 'Fatal')\nWHERE grupo_sanguineo IN ('A+', 'O+')",
+  d:'Equivalente a múltiples OR. Muy eficiente para listas cortas de valores.'},
+ {c:'LIKE',s:"WHERE col LIKE 'patrón'",
+  e:"WHERE descripcion LIKE '%rash%'      -- contiene 'rash'\nWHERE apellido    LIKE 'Gar%'        -- empieza con 'Gar'\nWHERE apellido    LIKE '_arc_a'      -- _ = exactamente 1 carácter",
+  d:'% = cero o más caracteres. _ = exactamente un carácter. Case-insensitive en MySQL por defecto.'},
+ {c:'IS NULL / IS NOT NULL',s:'WHERE col IS [NOT] NULL',
+  e:'WHERE fecha_fin IS NULL       -- tratamientos aún activos\nWHERE fecha_fin IS NOT NULL   -- ya finalizados',
+  d:'Verifica si un valor es nulo. NUNCA usar = NULL; siempre IS NULL.'},
+ {c:'AND / OR / NOT',s:'WHERE cond1 AND|OR cond2',
+  e:"WHERE severidad = 'Grave' AND requirio_hospitalizacion = 1\nWHERE estado = 'Suspendido' OR dosis_mg > 500\nWHERE NOT estado = 'Completado'",
+  d:'AND tiene mayor precedencia que OR. Usar paréntesis para evitar ambigüedades.'},
+ {c:'EXISTS',s:'WHERE EXISTS (SELECT 1 FROM t WHERE ...)',
+  e:'SELECT nombre, apellido\nFROM   Pacientes p\nWHERE  EXISTS (\n  SELECT 1 FROM Eventos_Adversos ea\n  WHERE ea.paciente_id = p.paciente_id\n);',
+  d:'TRUE si la subquery devuelve al menos 1 fila. Más eficiente que IN para grandes volúmenes.'},
+]},
+{id:'con',lbl:'Constraints',title:'Constraints (Restricciones)',col:'#475569',cmds:[
+ {c:'PRIMARY KEY',s:'col tipo PRIMARY KEY',
+  e:'paciente_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY',
+  d:'Identifica unívocamente cada fila. Implica NOT NULL + UNIQUE. Una por tabla.'},
+ {c:'FOREIGN KEY',s:'FOREIGN KEY (col) REFERENCES t(col)',
+  e:'CONSTRAINT fk_trat_paciente\n  FOREIGN KEY (paciente_id)\n  REFERENCES Pacientes(paciente_id)',
+  d:'Garantiza integridad referencial: el valor debe existir en la tabla padre.'},
+ {c:'NOT NULL',s:'col tipo NOT NULL',
+  e:'nombre      VARCHAR(100) NOT NULL\nfecha_evento DATE         NOT NULL',
+  d:'Prohíbe valores nulos. La columna siempre debe tener un valor.'},
+ {c:'UNIQUE',s:'col tipo UNIQUE',
+  e:'matricula        VARCHAR(20)  NOT NULL UNIQUE\nnombre_comercial VARCHAR(150) UNIQUE',
+  d:'Todos los valores deben ser distintos. Admite un solo NULL.'},
+ {c:'CHECK',s:'col tipo CHECK (condición)',
+  e:"sexo    CHAR(1)      CHECK(sexo IN('M','F'))\npeso_kg DECIMAL(5,2) CHECK(peso_kg > 0)\nedad    INT          CHECK(edad BETWEEN 0 AND 120)",
+  d:'Valida que los valores cumplan una condición lógica al insertar o actualizar.'},
+ {c:'DEFAULT',s:'col tipo DEFAULT valor',
+  e:"estado         VARCHAR(20) DEFAULT 'Activo'\nfecha_registro DATE        DEFAULT (CURRENT_DATE)",
+  d:'Valor automático si no se especifica ninguno en el INSERT.'},
+]},
+{id:'join',lbl:'Joins',title:'JOINs',col:'#db2777',cmds:[
+ {c:'INNER JOIN',s:'FROM t1 INNER JOIN t2 ON t1.col = t2.col',
+  e:'SELECT p.nombre, t.medicamento_id, t.dosis_mg\nFROM   Pacientes p\n  INNER JOIN Tratamientos t ON p.paciente_id = t.paciente_id;',
+  d:'Solo devuelve filas con coincidencia en AMBAS tablas. Las filas sin match quedan excluidas.'},
+ {c:'LEFT JOIN',s:'FROM t1 LEFT JOIN t2 ON t1.col = t2.col',
+  e:'-- Todos los pacientes, incluso los sin tratamiento:\nSELECT p.nombre, t.tratamiento_id\nFROM   Pacientes p\n  LEFT JOIN Tratamientos t ON p.paciente_id = t.paciente_id;\n-- t.* será NULL donde no hay match',
+  d:'Devuelve TODAS las filas de la tabla izquierda (t1), con NULL donde no hay match en t2.'},
+ {c:'RIGHT JOIN',s:'FROM t1 RIGHT JOIN t2 ON t1.col = t2.col',
+  e:'-- Todos los tratamientos aunque el médico haya sido eliminado:\nSELECT m.nombre, t.tratamiento_id\nFROM   Medicos m\n  RIGHT JOIN Tratamientos t ON m.medico_id = t.medico_id;',
+  d:'Devuelve TODAS las filas de la tabla derecha (t2), con NULL donde no hay match en t1.'},
+ {c:'FULL OUTER JOIN (MySQL → UNION)',s:'LEFT JOIN … UNION … RIGHT JOIN …',
+  e:'SELECT p.nombre, t.tratamiento_id\nFROM Pacientes p LEFT JOIN Tratamientos t\n  ON p.paciente_id = t.paciente_id\nUNION\nSELECT p.nombre, t.tratamiento_id\nFROM Pacientes p RIGHT JOIN Tratamientos t\n  ON p.paciente_id = t.paciente_id;',
+  d:'MySQL no tiene FULL OUTER JOIN nativo. Se simula con LEFT + RIGHT JOIN unidos por UNION.'},
+]},
+{id:'agg',lbl:'Agregación',title:'Funciones de Agregación',col:'#65a30d',cmds:[
+ {c:'COUNT',s:'SELECT COUNT(*|col) FROM t',
+  e:"SELECT COUNT(*) AS total_eventos\nFROM   Eventos_Adversos\nWHERE  severidad = 'Fatal';",
+  d:'Cuenta filas. COUNT(*) incluye NULLs; COUNT(col) los excluye.'},
+ {c:'AVG',s:'SELECT AVG(col) FROM t',
+  e:"SELECT AVG(dosis_mg) AS dosis_promedio\nFROM   Tratamientos\nWHERE  estado = 'Activo';",
+  d:'Calcula el promedio. Ignora NULLs automáticamente. Equivale a mean() en R/Python.'},
+ {c:'MAX / MIN',s:'SELECT MAX(col), MIN(col) FROM t',
+  e:'SELECT MAX(peso_kg) AS max_peso,\n       MIN(peso_kg) AS min_peso\nFROM   Pacientes;',
+  d:'Valor máximo/mínimo. Funciona con números, fechas y texto.'},
+ {c:'SUM',s:'SELECT SUM(col) FROM t',
+  e:"SELECT SUM(dosis_mg) AS dosis_total\nFROM   Tratamientos\nWHERE  medicamento_id = 2\n  AND  estado = 'Activo';",
+  d:'Suma los valores de una columna. Ignora NULLs.'},
+ {c:'GROUP BY',s:'SELECT col, AGG() FROM t GROUP BY col',
+  e:'SELECT severidad,\n       COUNT(*) AS total\nFROM   Eventos_Adversos\nGROUP BY severidad;',
+  d:'Agrupa filas con el mismo valor. Equivale a group_by() en dplyr o groupby() en pandas.'},
+ {c:'HAVING',s:'GROUP BY col HAVING AGG() cond',
+  e:'SELECT severidad, COUNT(*) AS total\nFROM   Eventos_Adversos\nGROUP BY severidad\nHAVING COUNT(*) > 2\nORDER BY total DESC;',
+  d:'Filtra GRUPOS (como WHERE pero para resultados de GROUP BY). WHERE va antes de agrupar; HAVING después.'},
+]},
+{id:'set',lbl:'Set Ops',title:'Set Operations',col:'#9333ea',cmds:[
+ {c:'UNION',s:'SELECT ... UNION SELECT ...',
+  e:"SELECT nombre, 'Masculino' AS genero FROM Pacientes WHERE sexo='M'\nUNION\nSELECT nombre, 'Femenino'  AS genero FROM Pacientes WHERE sexo='F';",
+  d:'Combina resultados de dos SELECTs eliminando duplicados. Las columnas deben coincidir en número y tipo.'},
+ {c:'UNION ALL',s:'SELECT ... UNION ALL SELECT ...',
+  e:'SELECT tipo_reaccion FROM Eventos_Adversos WHERE YEAR(fecha_evento)=2023\nUNION ALL\nSELECT tipo_reaccion FROM Eventos_Adversos WHERE YEAR(fecha_evento)=2024;',
+  d:'Como UNION pero conserva duplicados. Más rápido porque no necesita deduplicar.'},
+ {c:'INTERSECT  (MySQL → INNER JOIN)',s:'INNER JOIN en columna de intersección',
+  e:'-- Pacientes con tratamiento Y con evento adverso:\nSELECT DISTINCT p.paciente_id, p.nombre\nFROM   Pacientes p\n  INNER JOIN Tratamientos     t  ON p.paciente_id = t.paciente_id\n  INNER JOIN Eventos_Adversos ea ON p.paciente_id = ea.paciente_id;',
+  d:'MySQL no tiene INTERSECT nativo. Se simula con INNER JOIN o subquery con IN.'},
+ {c:'EXCEPT / MINUS  (MySQL → LEFT JOIN + IS NULL)',s:'FROM a LEFT JOIN b ON ... WHERE b.col IS NULL',
+  e:'-- Pacientes SIN ningún evento adverso:\nSELECT p.paciente_id, p.nombre\nFROM   Pacientes p\n  LEFT JOIN Eventos_Adversos ea ON p.paciente_id = ea.paciente_id\nWHERE  ea.paciente_id IS NULL;',
+  d:'MySQL no tiene EXCEPT/MINUS. Se simula con LEFT JOIN + WHERE IS NULL o NOT IN / NOT EXISTS.'},
+]},
+{id:'sub',lbl:'Subqueries',title:'Subqueries (Subconsultas)',col:'#4338ca',cmds:[
+ {c:'Subquery escalar en WHERE',s:'WHERE col = (SELECT col FROM t WHERE ...)',
+  e:"SELECT nombre, apellido\nFROM   Pacientes\nWHERE  paciente_id = (\n  SELECT paciente_id\n  FROM   Eventos_Adversos\n  WHERE  tipo_reaccion = 'Hepatotoxicidad'\n  LIMIT 1\n);",
+  d:'La subquery devuelve un único valor. Usar con = solo si devuelve 1 fila; si no, usar IN.'},
+ {c:'IN con subquery',s:'WHERE col IN (SELECT col FROM t WHERE ...)',
+  e:"SELECT nombre, apellido\nFROM   Pacientes\nWHERE  paciente_id IN (\n  SELECT DISTINCT paciente_id\n  FROM   Eventos_Adversos\n  WHERE  severidad IN ('Grave','Fatal')\n);",
+  d:'La subquery devuelve múltiples valores. Equivale a un semi-join.'},
+ {c:'NOT IN con subquery',s:'WHERE col NOT IN (SELECT col FROM t)',
+  e:'SELECT nombre_comercial, principio_activo\nFROM   Medicamentos\nWHERE  medicamento_id NOT IN (\n  SELECT DISTINCT t.medicamento_id\n  FROM   Tratamientos t\n    INNER JOIN Eventos_Adversos ea\n      ON ea.tratamiento_id = t.tratamiento_id\n);',
+  d:'Devuelve filas donde el valor NO está en el resultado. Cuidado: si la subquery tiene NULLs el resultado puede ser vacío.'},
+ {c:'Subquery en FROM  (tabla derivada)',s:'FROM (SELECT ... FROM t) AS alias',
+  e:'SELECT medicamento, ROUND(AVG(total),1) AS promedio\nFROM (\n  SELECT med.nombre_comercial AS medicamento,\n         COUNT(*) AS total\n  FROM   Tratamientos t\n    JOIN Medicamentos med ON t.medicamento_id = med.medicamento_id\n  GROUP BY med.medicamento_id\n) AS resumen\nGROUP BY medicamento;',
+  d:'La subquery actúa como tabla temporal (derived table). Siempre necesita alias.'},
+]},
+{id:'fecha',lbl:'Fechas',title:'Funciones de Fecha',col:'#0d9488',cmds:[
+ {c:'DATEDIFF',s:'DATEDIFF(fecha_mayor, fecha_menor)',
+  e:'SELECT ea.tipo_reaccion,\n       ROUND(AVG(DATEDIFF(ea.fecha_evento, t.fecha_inicio)),1) AS dias_promedio\nFROM   Eventos_Adversos ea\n  JOIN Tratamientos t ON ea.tratamiento_id = t.tratamiento_id\nGROUP BY ea.tipo_reaccion;',
+  d:'Diferencia en días entre dos fechas (entero). Positivo si fecha_mayor > fecha_menor.'},
+ {c:'YEAR / MONTH / DAY',s:'YEAR(col), MONTH(col), DAY(col)',
+  e:'SELECT nombre,\n       YEAR(fecha_nacimiento)  AS anio_nac,\n       MONTH(fecha_nacimiento) AS mes_nac\nFROM   Pacientes\nWHERE  YEAR(fecha_registro) = 2024;',
+  d:'Extrae componentes de una fecha. Equivale a .dt.year / .dt.month en pandas.'},
+ {c:'DATE_FORMAT',s:"DATE_FORMAT(col, 'formato')",
+  e:"SELECT nombre,\n       DATE_FORMAT(fecha_nacimiento, '%d/%m/%Y') AS nac_fmt\nFROM   Pacientes;",
+  d:"%Y=año 4 dígitos, %y=2 dígitos, %m=mes, %d=día, %H=hora, %i=minutos, %s=segundos."},
+]},
+{id:'txt',lbl:'Texto',title:'Funciones de Texto',col:'#7c3aed',cmds:[
+ {c:'CONCAT',s:'CONCAT(col1, sep, col2)',
+  e:"SELECT CONCAT(apellido, ', ', nombre)       AS nombre_completo,\n       CONCAT(nombre, ' (', grupo_sanguineo, ')') AS etiqueta\nFROM   Pacientes;",
+  d:'Concatena strings. Si algún argumento es NULL, el resultado es NULL. Usar CONCAT_WS para evitarlo.'},
+ {c:'UPPER / LOWER',s:'UPPER(col), LOWER(col)',
+  e:'SELECT UPPER(especialidad) AS mayusculas\nFROM   Medicos;\n\nSELECT LOWER(nombre_comercial) AS minusculas\nFROM   Medicamentos;',
+  d:'Convierte a mayúsculas o minúsculas. Útil para normalizar antes de comparar.'},
+ {c:'CHAR_LENGTH',s:'CHAR_LENGTH(col)',
+  e:'SELECT nombre,\n       CHAR_LENGTH(nombre) AS caracteres\nFROM   Pacientes\nORDER BY caracteres DESC;',
+  d:'Devuelve el número de caracteres (usa CHAR_LENGTH, no LENGTH, para UTF-8 con tildes).'},
+]},
+];
+
+// ─── RENDER ────────────────────────────────────────────────
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function build(){
+  const acc=document.getElementById('acc');
+  S.forEach(sec=>{
+    const det=document.createElement('details');
+    det.id='d-'+sec.id; det.open=true;
+    det.innerHTML=`<summary>
+      <span class="badge" style="background:${sec.col}">${sec.lbl}</span>
+      ${esc(sec.title)}
+      <span class="chevron">▼</span>
+    </summary>
+    <table class="cmd-table">
+      <thead><tr>
+        <th style="width:170px">Comando</th>
+        <th style="width:235px">Sintaxis</th>
+        <th>Ejemplo — <code style="font-size:.65rem">farmacovigilancia_db</code></th>
+      </tr></thead>
+      <tbody id="tb-${sec.id}"></tbody>
+    </table>`;
+    acc.appendChild(det);
+    const tb=document.getElementById('tb-'+sec.id);
+    sec.cmds.forEach((c,i)=>{
+      const tr=document.createElement('tr');
+      tr.className='cmd-row';
+      tr.dataset.s=(c.c+' '+c.s+' '+c.e+' '+(c.d||'')).toLowerCase();
+      tr.innerHTML=`
+        <td><code>${esc(c.c)}</code><div class="desc">${esc(c.d||'')}</div></td>
+        <td><span class="syntax">${esc(c.s)}</span></td>
+        <td class="ex-wrap">
+          <pre class="sql-block" id="ex-${sec.id}-${i}"></pre>
+          <button class="btn-copy" onclick="cp('ex-${sec.id}-${i}',this)">Copiar</button>
+        </td>`;
+      tb.appendChild(tr);
+      document.getElementById(`ex-${sec.id}-${i}`).textContent=c.e;
+    });
+  });
+}
+
+// ─── SEARCH ────────────────────────────────────────────────
+function filter(q){
+  q=q.toLowerCase().trim();
+  S.forEach(sec=>{
+    const tb=document.getElementById('tb-'+sec.id);
+    const det=document.getElementById('d-'+sec.id);
+    let hits=0;
+    tb.querySelectorAll('.cmd-row').forEach(tr=>{
+      const show=!q||tr.dataset.s.includes(q);
+      tr.classList.toggle('row-hidden',!show);
+      if(show) hits++;
+    });
+    let nr=tb.querySelector('.nr-row');
+    if(!hits&&q){
+      if(!nr){nr=document.createElement('tr');nr.className='nr-row';nr.innerHTML='<td colspan="3" class="no-res">Sin resultados en esta sección</td>';tb.appendChild(nr);}
+    }else if(nr) nr.remove();
+    if(q) det.open=hits>0;
+    else det.open=true;
+  });
+}
+
+// ─── COPY ──────────────────────────────────────────────────
+function cp(id,btn){
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{
+    btn.textContent='✓ Copiado'; btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('ok');},2000);
+  });
+}
+
+// ─── TOGGLE ALL ────────────────────────────────────────────
+function toggleAll(open){
+  document.querySelectorAll('#acc details').forEach(d=>d.open=open);
+}
+
+build();
+</script>
+</body>
+</html>
